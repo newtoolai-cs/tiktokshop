@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>TikTok Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@600;700&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+/* ── NAV ── */
+body{font-family:'DM Sans',sans-serif;background:#0a0a0a;overflow-x:hidden;}
+#nav{position:fixed;top:0;left:0;right:0;z-index:2000;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(10,10,10,0.85);border-bottom:1px solid rgba(255,255,255,0.07);display:flex;overflow-x:auto;scrollbar-width:none;padding:0 6px;}
+#nav::-webkit-scrollbar{display:none;}
+.nb{flex-shrink:0;padding:13px 14px;color:rgba(255,255,255,0.35);font-size:12px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .25s;letter-spacing:.3px;}
+.nb.active{color:#fff;border-bottom-color:var(--accent);}
+
+/* ── PAGE SHELL ── */
+.page{display:none;min-height:100vh;padding:68px 20px 48px;align-items:flex-start;justify-content:center;position:relative;overflow:hidden;}
+.page.active{display:flex;}
+
+/* ── NOISE OVERLAY (subtle texture) ── */
+.page::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:0.025;}
+
+/* ── CARD ── */
+.wrap{max-width:400px;width:100%;text-align:center;position:relative;z-index:1;
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  border:1px solid rgba(255,255,255,0.11);
+  border-radius:28px;
+  padding:32px 24px 36px;
+  box-shadow:0 24px 80px rgba(0,0,0,0.4);}
+
+/* ── HERO ILLUSTRATION ── */
+.hero-area{width:100%;height:160px;position:relative;margin-bottom:24px;display:flex;align-items:center;justify-content:center;}
+.hero-scene{width:220px;height:160px;position:relative;flex-shrink:0;}
+.hero-scene svg{width:100%;height:100%;}
+.gift-bubble{
+  position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+  width:64px;height:64px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;
+  background:var(--accent);
+  box-shadow:0 0 0 0 var(--glow);
+  animation:pulse-gift 2s ease-in-out infinite;
+  z-index:2;}
+@keyframes pulse-gift{
+  0%,100%{transform:translateX(-50%) scale(1);box-shadow:0 0 0 0 var(--glow);}
+  50%{transform:translateX(-50%) scale(1.09);box-shadow:0 0 0 14px transparent;}}
+
+/* ── TYPOGRAPHY ── */
+h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;line-height:1.22;margin-bottom:13px;color:#fff;letter-spacing:-.3px;}
+.sub{font-size:13.5px;color:rgba(255,255,255,0.6);line-height:1.7;margin-bottom:20px;font-weight:400;}
+.meet{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff;margin-bottom:16px;letter-spacing:-.2px;}
+
+/* ── CHECKS ── */
+.checks{text-align:left;margin-bottom:20px;display:flex;flex-direction:column;gap:11px;}
+.check-row{display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;padding:11px 14px;}
+.check-icon{width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;font-weight:900;color:#000;}
+.check-text{font-size:14px;font-weight:600;color:rgba(255,255,255,0.88);line-height:1.3;}
+
+/* ── DISCLAIMER ── */
+.disc{font-size:11px;color:rgba(255,255,255,0.35);line-height:1.65;margin-bottom:20px;padding:0 4px;}
+
+/* ── BUTTON ── */
+.btn{
+  width:100%;padding:18px;
+  font-family:'Syne',sans-serif;
+  font-size:17px;font-weight:800;
+  border:none;border-radius:50px;cursor:pointer;
+  color:#000;letter-spacing:.2px;
+  background:var(--accent);
+  position:relative;overflow:hidden;
+  animation:pulse-btn 2.2s ease-in-out infinite;
+  transition:transform .12s;}
+.btn:active{transform:scale(0.97)!important;animation:none;}
+.btn::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.22) 0%,transparent 60%);
+  border-radius:50px;}
+
+/* per-variant pulse */
+@keyframes pb1{0%,100%{transform:scale(1);box-shadow:0 6px 0 #9a7000,0 0 0 0 rgba(255,214,0,.5);}50%{transform:scale(1.03);box-shadow:0 6px 0 #9a7000,0 0 0 14px rgba(255,214,0,0);}}
+@keyframes pb2{0%,100%{transform:scale(1);box-shadow:0 6px 0 #003dc2,0 0 0 0 rgba(0,112,255,.5);}50%{transform:scale(1.03);box-shadow:0 6px 0 #003dc2,0 0 0 14px rgba(0,112,255,0);}}
+@keyframes pb3{0%,100%{transform:scale(1);box-shadow:0 6px 0 #007a30,0 0 0 0 rgba(0,220,100,.5);}50%{transform:scale(1.03);box-shadow:0 6px 0 #007a30,0 0 0 14px rgba(0,220,100,0);}}
+@keyframes pb4{0%,100%{transform:scale(1);box-shadow:0 6px 0 #8a0060,0 0 0 0 rgba(255,0,180,.5);}50%{transform:scale(1.03);box-shadow:0 6px 0 #8a0060,0 0 0 14px rgba(255,0,180,0);}}
+@keyframes pb5{0%,100%{transform:scale(1);box-shadow:0 6px 0 #b50000,0 0 0 0 rgba(255,60,0,.5);}50%{transform:scale(1.03);box-shadow:0 6px 0 #b50000,0 0 0 14px rgba(255,60,0,0);}}
+@keyframes pb6{0%,100%{transform:scale(1);box-shadow:0 6px 0 #006070,0 0 0 0 rgba(0,220,230,.5);}50%{transform:scale(1.03);box-shadow:0 6px 0 #006070,0 0 0 14px rgba(0,220,230,0);}}
+
+/* ── VARIANT THEMES ── */
+.v1{--accent:#FFD600;--glow:rgba(255,214,0,.4);--bg1:#1a1200;--bg2:#2a1f00;}
+.v1 .btn{animation:pb1 2.2s ease-in-out infinite;}
+.v1{background:radial-gradient(ellipse at 30% 0%,#2d2000 0%,#0d0900 70%);}
+
+.v2{--accent:#0070FF;--glow:rgba(0,112,255,.4);--bg1:#00103a;--bg2:#001060;}
+.v2 .btn{animation:pb2 2.2s ease-in-out infinite;color:#fff;}
+.v2{background:radial-gradient(ellipse at 70% 0%,#001040 0%,#060614 70%);}
+
+.v3{--accent:#00DC64;--glow:rgba(0,220,100,.4);--bg1:#001a0d;--bg2:#002218;}
+.v3 .btn{animation:pb3 2.2s ease-in-out infinite;color:#000;}
+.v3{background:radial-gradient(ellipse at 20% 10%,#002210 0%,#060d08 70%);}
+
+.v4{--accent:#FF00B4;--glow:rgba(255,0,180,.4);--bg1:#1a0020;--bg2:#280030;}
+.v4 .btn{animation:pb4 2.2s ease-in-out infinite;color:#fff;}
+.v4{background:radial-gradient(ellipse at 60% 0%,#220030 0%,#0a0010 70%);}
+
+.v5{--accent:#FF3C00;--glow:rgba(255,60,0,.4);--bg1:#1a0800;--bg2:#220a00;}
+.v5 .btn{animation:pb5 2.2s ease-in-out infinite;color:#fff;}
+.v5{background:radial-gradient(ellipse at 40% 0%,#2a0e00 0%,#0a0500 70%);}
+
+.v6{--accent:#00DCE6;--glow:rgba(0,220,230,.4);--bg1:#001a1c;--bg2:#002224;}
+.v6 .btn{animation:pb6 2.2s ease-in-out infinite;color:#000;}
+.v6{background:radial-gradient(ellipse at 50% 0%,#002428 0%,#040d0e 70%);}
+
+/* ── GLOW ORBS behind card ── */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;}
+
+/* CANVAS */
+canvas{position:fixed;inset:0;pointer-events:none;z-index:9999;}
+</style>
+</head>
+<body>
+
+<div id="nav">
+  <div class="nb active" onclick="show(1)" style="--accent:#FFD600">⚡ Amarillo</div>
+  <div class="nb" onclick="show(2)" style="--accent:#0070FF">🌊 Azul</div>
+  <div class="nb" onclick="show(3)" style="--accent:#00DC64">🌿 Verde</div>
+  <div class="nb" onclick="show(4)" style="--accent:#FF00B4">💜 Rosa</div>
+  <div class="nb" onclick="show(5)" style="--accent:#FF3C00">🔥 Rojo</div>
+  <div class="nb" onclick="show(6)" style="--accent:#00DCE6">🧊 Cyan</div>
+</div>
+
+<canvas id="cv"></canvas>
+
+<!-- ══════════ V1: YELLOW — телефон + звёзды ══════════ -->
+<div class="page v1 active" id="p1">
+  <div class="orb" style="width:340px;height:340px;background:rgba(255,214,0,0.12);top:-80px;left:-60px;"></div>
+  <div class="orb" style="width:220px;height:220px;background:rgba(255,140,0,0.08);bottom:60px;right:-40px;"></div>
+  <div class="wrap">
+    <div class="hero-area">
+      <div class="hero-scene">
+        <svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- phone body -->
+          <rect x="72" y="12" width="76" height="120" rx="14" fill="rgba(255,255,255,0.12)" stroke="rgba(255,214,0,0.5)" stroke-width="1.5"/>
+          <rect x="78" y="22" width="64" height="90" rx="8" fill="rgba(255,214,0,0.15)"/>
+          <!-- screen content: play icon -->
+          <circle cx="110" cy="67" r="20" fill="rgba(255,214,0,0.3)"/>
+          <polygon points="104,57 104,77 124,67" fill="#FFD600"/>
+          <!-- notch -->
+          <rect x="98" y="14" width="24" height="5" rx="2.5" fill="rgba(0,0,0,0.4)"/>
+          <!-- home bar -->
+          <rect x="98" y="124" width="24" height="3" rx="1.5" fill="rgba(255,255,255,0.3)"/>
+          <!-- floating sparkles -->
+          <circle cx="42" cy="38" r="5" fill="#FFD600" opacity=".7"/>
+          <circle cx="42" cy="38" r="9" fill="#FFD600" opacity=".15"/>
+          <text x="36" y="43" font-size="12" fill="#FFD600" opacity=".9">✦</text>
+          <circle cx="178" cy="28" r="4" fill="#FFD600" opacity=".6"/>
+          <text x="168" y="20" font-size="16" fill="#FFD600" opacity=".8">✦</text>
+          <text x="20" y="95" font-size="20" opacity=".85">⭐</text>
+          <text x="185" y="90" font-size="16" opacity=".7">✨</text>
+          <text x="150" y="140" font-size="14" opacity=".6">💫</text>
+          <text x="30" y="140" font-size="13" opacity=".7">✦</text>
+          <!-- like heart -->
+          <text x="148" y="58" font-size="20">❤️</text>
+          <text x="150" y="82" font-size="14" fill="#fff" opacity=".5">12K</text>
+        </svg>
+        <div class="gift-bubble">🎁</div>
+      </div>
+    </div>
+    <h1>Únete al Programa Piloto para Creadores</h1>
+    <p class="sub">Un programa para creadores prometedores que da acceso anticipado a las funciones de TikTok Shop, como vídeos con función de compra y transmisiones en vivo.</p>
+    <div class="meet">¡Cumples los requisitos!</div>
+    <div class="checks">
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Sigues nuestras pautas de la comunidad</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Cuenta de creador activa</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Has publicado recientemente en TikTok</span></div>
+    </div>
+    <p class="disc">Al continuar, aceptas los Términos de uso y la Política de privacidad para creadores de TikTok Shop. La aprobación está sujeta a verificación.</p>
+    <button class="btn" onclick="fire(1)">Únete ahora</button>
+  </div>
+</div>
+
+<!-- ══════════ V2: BLUE — ракета ══════════ -->
+<div class="page v2" id="p2">
+  <div class="orb" style="width:360px;height:360px;background:rgba(0,112,255,0.12);top:-100px;right:-60px;"></div>
+  <div class="orb" style="width:200px;height:200px;background:rgba(0,60,180,0.1);bottom:80px;left:-30px;"></div>
+  <div class="wrap">
+    <div class="hero-area">
+      <div class="hero-scene">
+        <svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- rocket -->
+          <ellipse cx="110" cy="72" rx="22" ry="42" fill="rgba(0,112,255,0.3)" stroke="rgba(0,112,255,0.6)" stroke-width="1.5"/>
+          <ellipse cx="110" cy="50" rx="14" ry="20" fill="rgba(0,112,255,0.5)"/>
+          <!-- window -->
+          <circle cx="110" cy="52" r="8" fill="rgba(255,255,255,0.15)" stroke="rgba(0,180,255,0.6)" stroke-width="1.2"/>
+          <circle cx="110" cy="52" r="4" fill="rgba(0,200,255,0.4)"/>
+          <!-- fins -->
+          <polygon points="88,85 75,110 95,100" fill="rgba(0,80,200,0.7)"/>
+          <polygon points="132,85 145,110 125,100" fill="rgba(0,80,200,0.7)"/>
+          <!-- flame -->
+          <ellipse cx="105" cy="116" rx="5" ry="9" fill="#FFD600" opacity=".9"/>
+          <ellipse cx="110" cy="118" rx="6" ry="11" fill="#FF6B00" opacity=".85"/>
+          <ellipse cx="115" cy="116" rx="5" ry="9" fill="#FFD600" opacity=".9"/>
+          <!-- stars -->
+          <text x="20" y="30" font-size="16" opacity=".7">⭐</text>
+          <text x="185" y="25" font-size="13" fill="#0070FF" opacity=".8">✦</text>
+          <text x="30" y="110" font-size="14" opacity=".6">💫</text>
+          <text x="178" y="100" font-size="18" opacity=".75">🌟</text>
+          <text x="160" y="145" font-size="12" opacity=".5">✦</text>
+          <text x="40" y="148" font-size="14" opacity=".5">✨</text>
+          <!-- orbit ring -->
+          <ellipse cx="110" cy="72" rx="45" ry="15" stroke="rgba(0,180,255,0.2)" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+        </svg>
+        <div class="gift-bubble">🎁</div>
+      </div>
+    </div>
+    <h1>Únete al Programa Piloto para Creadores</h1>
+    <p class="sub">Un programa para creadores prometedores que da acceso anticipado a las funciones de TikTok Shop, como vídeos con función de compra y transmisiones en vivo.</p>
+    <div class="meet">¡Cumples los requisitos!</div>
+    <div class="checks">
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Sigues nuestras pautas de la comunidad</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Cuenta de creador activa</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Has publicado recientemente en TikTok</span></div>
+    </div>
+    <p class="disc">Al continuar, aceptas los Términos de uso y la Política de privacidad para creadores de TikTok Shop. La aprobación está sujeta a verificación.</p>
+    <button class="btn" onclick="fire(2)">Únete ahora</button>
+  </div>
+</div>
+
+<!-- ══════════ V3: GREEN — shopping bag + leaves ══════════ -->
+<div class="page v3" id="p3">
+  <div class="orb" style="width:320px;height:320px;background:rgba(0,220,100,0.1);top:-60px;left:-40px;"></div>
+  <div class="orb" style="width:240px;height:240px;background:rgba(0,180,80,0.08);bottom:40px;right:-50px;"></div>
+  <div class="wrap">
+    <div class="hero-area">
+      <div class="hero-scene">
+        <svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- shopping bag -->
+          <rect x="66" y="52" width="88" height="90" rx="12" fill="rgba(0,220,100,0.2)" stroke="rgba(0,220,100,0.5)" stroke-width="1.5"/>
+          <!-- bag handle -->
+          <path d="M88 52 Q88 28 110 28 Q132 28 132 52" stroke="rgba(0,220,100,0.7)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- bag inner shine -->
+          <rect x="70" y="56" width="80" height="30" rx="8" fill="rgba(0,220,100,0.1)"/>
+          <!-- check mark on bag -->
+          <circle cx="110" cy="100" r="22" fill="rgba(0,220,100,0.25)" stroke="rgba(0,220,100,0.5)" stroke-width="1.5"/>
+          <polyline points="100,100 107,108 122,92" stroke="#00DC64" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- floating leaves/sparkles -->
+          <text x="22" y="42" font-size="20" opacity=".8">🌿</text>
+          <text x="182" y="36" font-size="18" opacity=".7">🍃</text>
+          <text x="18" y="110" font-size="16" opacity=".6">✨</text>
+          <text x="184" y="115" font-size="14" fill="#00DC64" opacity=".7">✦</text>
+          <text x="50" y="152" font-size="14" opacity=".5">🌱</text>
+          <text x="155" y="150" font-size="13" opacity=".6">💫</text>
+        </svg>
+        <div class="gift-bubble">🎁</div>
+      </div>
+    </div>
+    <h1>Únete al Programa Piloto para Creadores</h1>
+    <p class="sub">Un programa para creadores prometedores que da acceso anticipado a las funciones de TikTok Shop, como vídeos con función de compra y transmisiones en vivo.</p>
+    <div class="meet">¡Cumples los requisitos!</div>
+    <div class="checks">
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Sigues nuestras pautas de la comunidad</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Cuenta de creador activa</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Has publicado recientemente en TikTok</span></div>
+    </div>
+    <p class="disc">Al continuar, aceptas los Términos de uso y la Política de privacidad para creadores de TikTok Shop. La aprobación está sujeta a verificación.</p>
+    <button class="btn" onclick="fire(3)">Únete ahora</button>
+  </div>
+</div>
+
+<!-- ══════════ V4: PINK — trophy + crown ══════════ -->
+<div class="page v4" id="p4">
+  <div class="orb" style="width:380px;height:380px;background:rgba(255,0,180,0.1);top:-100px;right:-80px;"></div>
+  <div class="orb" style="width:220px;height:220px;background:rgba(180,0,255,0.08);bottom:60px;left:-40px;"></div>
+  <div class="wrap">
+    <div class="hero-area">
+      <div class="hero-scene">
+        <svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- trophy cup -->
+          <rect x="90" y="118" width="40" height="10" rx="4" fill="rgba(255,0,180,0.5)"/>
+          <rect x="82" y="126" width="56" height="8" rx="4" fill="rgba(255,0,180,0.6)"/>
+          <path d="M82 38 Q82 98 110 98 Q138 98 138 38 Z" fill="rgba(255,0,180,0.2)" stroke="rgba(255,0,180,0.5)" stroke-width="1.5"/>
+          <!-- handles -->
+          <path d="M82 42 Q66 42 66 58 Q66 76 82 80" stroke="rgba(255,0,180,0.5)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M138 42 Q154 42 154 58 Q154 76 138 80" stroke="rgba(255,0,180,0.5)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- star inside -->
+          <polygon points="110,52 115,68 132,68 118,78 123,94 110,84 97,94 102,78 88,68 105,68" fill="rgba(255,0,180,0.6)"/>
+          <!-- crown top -->
+          <text x="96" y="32" font-size="22">👑</text>
+          <!-- sparkles -->
+          <text x="18" y="30" font-size="18" opacity=".8">✨</text>
+          <text x="186" y="28" font-size="16" fill="#FF00B4" opacity=".7">✦</text>
+          <text x="22" y="110" font-size="15" opacity=".65">💫</text>
+          <text x="182" y="105" font-size="18" opacity=".7">🌟</text>
+          <text x="42" y="152" font-size="14" opacity=".5">✦</text>
+          <text x="165" y="148" font-size="13" opacity=".6">✨</text>
+        </svg>
+        <div class="gift-bubble">🎁</div>
+      </div>
+    </div>
+    <h1>Únete al Programa Piloto para Creadores</h1>
+    <p class="sub">Un programa para creadores prometedores que da acceso anticipado a las funciones de TikTok Shop, como vídeos con función de compra y transmisiones en vivo.</p>
+    <div class="meet">¡Cumples los requisitos!</div>
+    <div class="checks">
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Sigues nuestras pautas de la comunidad</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Cuenta de creador activa</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Has publicado recientemente en TikTok</span></div>
+    </div>
+    <p class="disc">Al continuar, aceptas los Términos de uso y la Política de privacidad para creadores de TikTok Shop. La aprobación está sujeta a verificación.</p>
+    <button class="btn" onclick="fire(4)">Únete ahora</button>
+  </div>
+</div>
+
+<!-- ══════════ V5: RED — megaphone / live ══════════ -->
+<div class="page v5" id="p5">
+  <div class="orb" style="width:340px;height:340px;background:rgba(255,60,0,0.12);top:-70px;left:-50px;"></div>
+  <div class="orb" style="width:250px;height:250px;background:rgba(200,0,0,0.08);bottom:50px;right:-60px;"></div>
+  <div class="wrap">
+    <div class="hero-area">
+      <div class="hero-scene">
+        <svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- megaphone body -->
+          <ellipse cx="78" cy="82" rx="18" ry="24" fill="rgba(255,60,0,0.3)" stroke="rgba(255,60,0,0.6)" stroke-width="1.5"/>
+          <path d="M96 60 L162 28 L162 136 L96 104 Z" fill="rgba(255,60,0,0.2)" stroke="rgba(255,60,0,0.5)" stroke-width="1.5"/>
+          <ellipse cx="162" cy="82" rx="9" ry="28" fill="rgba(255,60,0,0.35)" stroke="rgba(255,60,0,0.5)" stroke-width="1"/>
+          <!-- sound waves -->
+          <path d="M172 62 Q188 82 172 102" stroke="rgba(255,60,0,0.6)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M178 52 Q200 82 178 112" stroke="rgba(255,60,0,0.35)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- LIVE badge -->
+          <rect x="28" y="16" width="52" height="20" rx="10" fill="#FF3C00"/>
+          <circle cx="37" cy="26" r="4" fill="#fff" opacity=".9"/>
+          <text x="44" y="30" font-size="10" fill="#fff" font-weight="900" font-family="sans-serif" letter-spacing="1">LIVE</text>
+          <!-- fire sparks -->
+          <text x="18" y="90" font-size="20" opacity=".85">🔥</text>
+          <text x="185" y="35" font-size="15" opacity=".7">✨</text>
+          <text x="28" y="148" font-size="14" opacity=".55">💫</text>
+          <text x="170" y="145" font-size="16" opacity=".65">⚡</text>
+          <text x="100" y="155" font-size="13" opacity=".5">✦</text>
+        </svg>
+        <div class="gift-bubble">🎁</div>
+      </div>
+    </div>
+    <h1>Únete al Programa Piloto para Creadores</h1>
+    <p class="sub">Un programa para creadores prometedores que da acceso anticipado a las funciones de TikTok Shop, como vídeos con función de compra y transmisiones en vivo.</p>
+    <div class="meet">¡Cumples los requisitos!</div>
+    <div class="checks">
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Sigues nuestras pautas de la comunidad</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Cuenta de creador activa</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Has publicado recientemente en TikTok</span></div>
+    </div>
+    <p class="disc">Al continuar, aceptas los Términos de uso y la Política de privacidad para creadores de TikTok Shop. La aprobación está sujeta a verificación.</p>
+    <button class="btn" onclick="fire(5)">Únete ahora</button>
+  </div>
+</div>
+
+<!-- ══════════ V6: CYAN — diamond / gem ══════════ -->
+<div class="page v6" id="p6">
+  <div class="orb" style="width:360px;height:360px;background:rgba(0,220,230,0.09);top:-80px;right:-70px;"></div>
+  <div class="orb" style="width:230px;height:230px;background:rgba(0,160,200,0.08);bottom:70px;left:-50px;"></div>
+  <div class="wrap">
+    <div class="hero-area">
+      <div class="hero-scene">
+        <svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- gem / diamond -->
+          <polygon points="110,22 148,54 110,130 72,54" fill="rgba(0,220,230,0.2)" stroke="rgba(0,220,230,0.5)" stroke-width="1.5"/>
+          <polygon points="110,22 148,54 110,66 72,54" fill="rgba(0,220,230,0.35)" stroke="rgba(0,220,230,0.4)" stroke-width="1"/>
+          <!-- inner facets -->
+          <line x1="110" y1="22" x2="110" y2="130" stroke="rgba(0,220,230,0.2)" stroke-width="1"/>
+          <line x1="72" y1="54" x2="148" y2="54" stroke="rgba(0,220,230,0.2)" stroke-width="1"/>
+          <line x1="110" y1="22" x2="90" y2="54" stroke="rgba(0,220,230,0.15)" stroke-width="1"/>
+          <line x1="110" y1="22" x2="130" y2="54" stroke="rgba(0,220,230,0.15)" stroke-width="1"/>
+          <!-- shine dot -->
+          <circle cx="98" cy="40" r="5" fill="rgba(255,255,255,0.4)"/>
+          <!-- floating gems -->
+          <text x="20" y="40" font-size="18" opacity=".8">💎</text>
+          <text x="184" y="32" font-size="16" opacity=".7">✦</text>
+          <text x="18" y="110" font-size="15" fill="#00DCE6" opacity=".65">✦</text>
+          <text x="184" y="108" font-size="18" opacity=".7">💠</text>
+          <text x="46" y="152" font-size="14" opacity=".55">✨</text>
+          <text x="160" y="150" font-size="14" opacity=".6">💫</text>
+        </svg>
+        <div class="gift-bubble">🎁</div>
+      </div>
+    </div>
+    <h1>Únete al Programa Piloto para Creadores</h1>
+    <p class="sub">Un programa para creadores prometedores que da acceso anticipado a las funciones de TikTok Shop, como vídeos con función de compra y transmisiones en vivo.</p>
+    <div class="meet">¡Cumples los requisitos!</div>
+    <div class="checks">
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Sigues nuestras pautas de la comunidad</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Cuenta de creador activa</span></div>
+      <div class="check-row"><div class="check-icon">✓</div><span class="check-text">Has publicado recientemente en TikTok</span></div>
+    </div>
+    <p class="disc">Al continuar, aceptas los Términos de uso y la Política de privacidad para creadores de TikTok Shop. La aprobación está sujeta a verificación.</p>
+    <button class="btn" onclick="fire(6)">Únete ahora</button>
+  </div>
+</div>
+
+<script>
+/* ── NAV ── */
+function show(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  document.querySelectorAll('.nb')[n-1].classList.add('active');
+  window.scrollTo(0,0);
+  // stop any running confetti
+  pp=[];rn=false;cx.clearRect(0,0,cv.width,cv.height);
+}
+
+/* ── CONFETTI ── */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+let pp=[],rn=false;
+function rsz(){cv.width=innerWidth;cv.height=innerHeight;}
+rsz();addEventListener('resize',rsz);
+
+const PAL={
+  1:['#FFD600','#FF6B00','#fff','#FF0050','#00D4A4'],
+  2:['#0070FF','#60C8FF','#fff','#FFD600','#00F2EA'],
+  3:['#00DC64','#00FF99','#fff','#FFD600','#00C850'],
+  4:['#FF00B4','#FF80DC','#fff','#FFD600','#B400FF'],
+  5:['#FF3C00','#FF8C00','#fff','#FFD600','#FF0050'],
+  6:['#00DCE6','#80F0FF','#fff','#FFD600','#0090FF'],
+};
+const STYLES=['squares','circles','emoji','ribbons','sparks','stars'];
+const EM=['🎁','🎉','⭐','✨','🎊','🥳','💛','🌟'];
+
+function fire(v){
+  if(rn)return;rn=true;pp=[];
+  const pal=PAL[v];
+  const style=STYLES[v-1];
+  const btn=document.querySelectorAll('.btn')[v-1].getBoundingClientRect();
+  const bx=btn.left+btn.width/2, by=btn.top+btn.height/2;
+
+  if(style==='squares'){
+    for(let i=0;i<160;i++)pp.push({_:'r',
+      x:Math.random()*cv.width,y:-10-Math.random()*80,
+      vx:(Math.random()-.5)*4,vy:Math.random()*3+2,
+      w:Math.random()*10+4,h:Math.random()*5+3,
+      rot:Math.random()*360,rv:(Math.random()-.5)*7,
+      c:pal[Math.floor(Math.random()*pal.length)],a:1});
+  } else if(style==='circles'){
+    for(let i=0;i<140;i++){const a=Math.random()*Math.PI*2,sp=Math.random()*12+3;
+      pp.push({_:'c',x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-5,
+        r:Math.random()*7+2,g:0,c:pal[Math.floor(Math.random()*pal.length)],a:1});}
+  } else if(style==='emoji'){
+    for(let i=0;i<80;i++)pp.push({_:'e',
+      x:Math.random()*cv.width,y:-20,
+      vx:(Math.random()-.5)*4,vy:Math.random()*2.5+1.5,
+      em:EM[Math.floor(Math.random()*EM.length)],
+      s:Math.floor(Math.random()*18+12),
+      rot:Math.random()*360,rv:(Math.random()-.5)*5,a:1});
+  } else if(style==='ribbons'){
+    for(let i=0;i<150;i++)pp.push({_:'b',
+      x:Math.random()*cv.width,y:-10,
+      vx:(Math.random()-.5)*2,vy:Math.random()*2+1.5,
+      w:Math.random()*7+2,h:Math.random()*14+5,
+      rot:Math.random()*360,rv:(Math.random()-.5)*5,
+      wb:Math.random()*Math.PI*2,ws:.07+Math.random()*.06,
+      c:pal[Math.floor(Math.random()*pal.length)],a:1});
+  } else if(style==='sparks'){
+    for(let i=0;i<120;i++){const a=Math.random()*Math.PI*2,sp=Math.random()*10+3;
+      pp.push({_:'s',x:cv.width/2,y:cv.height*.75,
+        vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4,
+        trail:[],c:pal[Math.floor(Math.random()*pal.length)],g:0,a:1});}
+  } else {
+    for(let i=0;i<140;i++){const a=-Math.PI+(Math.random()*Math.PI),sp=Math.random()*12+3;
+      pp.push({_:Math.random()>.5?'st':'r2',x:bx,y:by,
+        vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,
+        sz:Math.random()*9+3,rot:Math.random()*360,rv:(Math.random()-.5)*8,
+        c:pal[Math.floor(Math.random()*pal.length)],g:0,a:1});}
+  }
+  anim();
+}
+
+function dstar(x,y,r){
+  cx.beginPath();
+  for(let i=0;i<5;i++){
+    const a1=i*4*Math.PI/5-Math.PI/2,a2=a1+2*Math.PI/10;
+    if(i===0)cx.moveTo(x+r*Math.cos(a1),y+r*Math.sin(a1));
+    else cx.lineTo(x+r*Math.cos(a1),y+r*Math.sin(a1));
+    cx.lineTo(x+r*.45*Math.cos(a2),y+r*.45*Math.sin(a2));
+  }cx.closePath();cx.fill();
+}
+
+function anim(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  pp=pp.filter(p=>p.a>0);
+  pp.forEach(p=>{
+    if(p._==='r'){
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;
+      if(p.y>cv.height*.72)p.a-=.025;
+      cx.save();cx.globalAlpha=p.a;cx.fillStyle=p.c;
+      cx.translate(p.x,p.y);cx.rotate(p.rot*Math.PI/180);
+      cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();
+    } else if(p._==='c'){
+      p.g+=.3;p.x+=p.vx;p.y+=p.vy+p.g;
+      if(p.y>cv.height*.9)p.a-=.05;
+      cx.save();cx.globalAlpha=p.a;cx.beginPath();
+      cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=p.c;cx.fill();cx.restore();
+    } else if(p._==='e'){
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;
+      if(p.y>cv.height*.72)p.a-=.025;
+      cx.save();cx.globalAlpha=p.a;cx.translate(p.x,p.y);cx.rotate(p.rot*Math.PI/180);
+      cx.font=p.s+'px serif';cx.textAlign='center';cx.textBaseline='middle';
+      cx.fillText(p.em,0,0);cx.restore();
+    } else if(p._==='b'){
+      p.wb+=p.ws;p.x+=p.vx+Math.sin(p.wb)*1.2;p.y+=p.vy;p.rot+=p.rv;
+      if(p.y>cv.height*.8)p.a-=.022;
+      cx.save();cx.globalAlpha=p.a;cx.fillStyle=p.c;
+      cx.translate(p.x,p.y);cx.rotate(p.rot*Math.PI/180);
+      cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();
+    } else if(p._==='s'){
+      p.g+=.25;p.trail.push({x:p.x,y:p.y});
+      if(p.trail.length>10)p.trail.shift();
+      p.x+=p.vx;p.y+=p.vy+p.g;
+      if(p.y>cv.height)p.a-=.06;
+      for(let i=0;i<p.trail.length;i++){
+        const t=p.trail[i],al=(i/p.trail.length)*p.a*.8;
+        cx.beginPath();cx.arc(t.x,t.y,2.5*(i/p.trail.length),0,Math.PI*2);
+        cx.fillStyle=p.c;cx.globalAlpha=al;cx.fill();
+      }cx.globalAlpha=1;
+    } else if(p._==='st'){
+      p.g+=.28;p.x+=p.vx;p.y+=p.vy+p.g;
+      if(p.y>cv.height)p.a-=.05;
+      cx.save();cx.globalAlpha=p.a;cx.fillStyle=p.c;
+      dstar(p.x,p.y,p.sz);cx.restore();
+    } else if(p._==='r2'){
+      p.g+=.28;p.x+=p.vx;p.y+=p.vy+p.g;p.rot+=p.rv;
+      if(p.y>cv.height)p.a-=.05;
+      cx.save();cx.globalAlpha=p.a;cx.fillStyle=p.c;
+      cx.translate(p.x,p.y);cx.rotate(p.rot*Math.PI/180);
+      cx.fillRect(-p.sz/2,-p.sz/3,p.sz,p.sz*.6);cx.restore();
+    }
+  });
+  if(pp.length)requestAnimationFrame(anim);
+  else{cx.clearRect(0,0,cv.width,cv.height);rn=false;}
+}
+</script>
+</body>
+</html>
